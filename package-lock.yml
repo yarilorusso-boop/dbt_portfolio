@@ -14,4 +14,7 @@ packages:
   - name: audit_helper
     package: dbt-labs/audit_helper
     version: 0.14.0
-sha1_hash: 192801bac8ec1e6e3e08dd71299ffa7ed4da7ff5
+  - name: dbt_meta_testing
+    package: tnightengale/dbt_meta_testing
+    version: 0.4.0
+sha1_hash: d86b83f0750957c711daa85bbf29f8e565186c34

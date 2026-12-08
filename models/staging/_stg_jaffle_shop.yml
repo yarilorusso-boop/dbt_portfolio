@@ -1,30 +1,35 @@
-models:
-  - name: stg_jaffle_shop_customers
-    description: one unique customer per row.Staged customer data from our jaffle shop app
-    columns: 
-      - name: customer_id
-        description: the primary key.
-        data_tests:
-           -  unique
-           -  not_null
-  - name: stg_jaffle_shop_orders
-    description: Staged order data from our jaffle shop app
-    columns:
-      - name: order_id
-        description: Primary key for orders
-        data_tests:
-          - unique
-          - not_null
-      - name: status
-        description: '{{ doc("order_status") }}'
-        data_tests:
-          - accepted_values:
-              arguments:
-                values: ['placed', 'shipped', 'completed', 'returned','return_pending']
-      - name: customer_id
-        description: Foreign key to stg_customers.customer_id
-        data_tests:
-          - relationships:
-             arguments:
-              to: ref('stg_jaffle_shop_customers')
-              field: customer_id        
+sources:
+  - name: stripe
+    database: raw
+    schema: stripe
+    tables:
+      - name: payment
+        loaded_at_field: _batched_at
+        config:
+          freshness:
+            warn_after:
+              count: 48
+              period: hour
+            error_after:
+              count: 168
+              period: hour
+        columns:
+          - name: id
+            data_tests:
+              - unique:
+                  config:
+                    severity: error
+                    error_if: ">100"
+                    warn_if: ">10"
+          - name: paymentmethod
+            data_tests:
+              - not_null:
+                  config:
+                    where: "status = 'success'"
+          - name: status
+            data_tests:
+              - accepted_values:
+                  values: ['success', 'fail', 'pending']
+                  config:
+                    limit: 10
+                    store_failures: true
